@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>बांधकाम साईट व्यवस्थापन (ऑफलाईन)</title>
+    <style>
+        /* ==================== मुख्य कलर पॅलेट आणि स्टायलिंग ==================== */
+        :root {
+            --primary: #3730a3;
+            --primary-dark: #312e81;
+            --primary-light: #e0e7ff;
+            --amber: #d97706;
+            --amber-dark: #b45309;
+            --amber-bg: #fef3c7;
+            --emerald: #059669;
+            --emerald-dark: #047857;
+            --emerald-bg: #d1fae5;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --slate-900: #0f172a;
+            --slate-800: #1e293b;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748b;
+            --slate-300: #cbd5e1;
+            --slate-200: #e2e8f0;
+            --slate-100: #f1f5f9;
+            --slate-50: #f8fafc;
+            --white: #ffffff;
+            --radius: 10px;
+            --shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            line-height: 1.5;
+            padding-bottom: 84px;
+        }
+
+        /* ==================== हेडर ==================== */
+        header {
+            background-color: var(--slate-900);
+            color: var(--white);
+            padding: 0.75rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.08rem;
+            font-weight: 700;
+        }
+
+        .badge-offline {
+            background: var(--emerald);
+            color: var(--white);
+            font-size: 0.68rem;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+
+        .icon-btn {
+            background: var(--slate-800);
+            color: var(--white);
+            border: 1px solid var(--slate-700);
+            padding: 0.42rem 0.7rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: background 0.15s;
+        }
+
+        .icon-btn:hover { background: var(--slate-700); }
+
+        /* ==================== नेव्हिगेशन टॅब्स ==================== */
+        nav.main-nav {
+            background: var(--white);
+            border-bottom: 2px solid var(--slate-200);
+            position: sticky;
+            top: 56px;
+            z-index: 90;
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.85rem 0.5rem;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: all 0.15s;
+        }
+
+        .tab-btn:hover { background: var(--slate-100); color: var(--slate-900); }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* ==================== लोकेशन / साईट फिल्टर बार ==================== */
+        .location-bar {
+            max-width: 1200px;
+            margin: 0.85rem auto 0;
+            padding: 0 1rem;
+        }
+
+        .location-bar-inner {
+            background: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius);
+            padding: 0.65rem 0.85rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            box-shadow: var(--shadow);
+        }
+
+        .loc-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            align-items: center;
+        }
+
+        .loc-pill-wrap {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            border: 1px solid var(--slate-300);
+            background: var(--slate-50);
+            overflow: hidden;
+        }
+
+        .loc-pill-wrap.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .loc-pill {
+            padding: 0.35rem 0.7rem;
+            border: none;
+            background: transparent;
+            color: var(--slate-800);
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .loc-pill-wrap.active .loc-pill { color: var(--white); }
+
+        .loc-del-btn {
+            border: none;
+            background: transparent;
+            color: var(--slate-500);
+            padding: 0.35rem 0.55rem 0.35rem 0.1rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .loc-del-btn:hover { color: var(--danger); }
+        .loc-pill-wrap.active .loc-del-btn { color: #fecaca; }
+
+        .loc-actions {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        /* ==================== मुख्य लेआउट आणि कार्ड्स ==================== */
+        main {
+            max-width: 1200px;
+            margin: 0.9rem auto;
+            padding: 0 1rem;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--slate-900);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* ==================== फॉर्म व बटणे ==================== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 0.25rem; }
+
+        label { font-size: 0.82rem; font-weight: 700; color: var(--slate-700); }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.55rem 0.65rem;
+            border: 1px solid var(--slate-300);
+            border-radius: 7px;
+            font-size: 0.92rem;
+            color: var(--slate-900);
+            background: var(--white);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.15);
+        }
+
+        .form-actions { margin-top: 0.85rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+        .btn {
+            padding: 0.5rem 0.95rem;
+            border: none;
+            border-radius: 7px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            white-space: nowrap;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: var(--white); }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-amber { background: var(--amber); color: var(--white); }
+        .btn-amber:hover { background: var(--amber-dark); }
+        .btn-emerald { background: var(--emerald); color: var(--white); }
+        .btn-emerald:hover { background: var(--emerald-dark); }
+        .btn-danger { background: var(--danger); color: var(--white); }
+        .btn-outline { background: var(--white); color: var(--slate-700); border: 1px solid var(--slate-300); }
+        .btn-outline:hover { background: var(--slate-100); }
+        .btn-sm { padding: 0.3rem 0.55rem; font-size: 0.78rem; border-radius: 6px; }
+
+        /* ==================== अकॉर्डियन (भाड्याचे सामान) ==================== */
+        .accordion-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+        .accordion-item {
+            border: 1px solid var(--slate-300);
+            border-radius: 9px;
+            background: var(--white);
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 0.8rem 0.95rem;
+            background: var(--slate-50);
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            transition: background 0.15s;
+        }
+
+        .accordion-header:hover { background: var(--amber-bg); }
+        .accordion-item.open .accordion-header {
+            background: var(--amber-bg);
+            border-bottom: 1px solid var(--slate-300);
+        }
+
+        .acc-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .acc-name {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--slate-900);
+        }
+
+        .acc-chevron {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--slate-200);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            transition: transform 0.2s;
+        }
+
+        .accordion-item.open .acc-chevron {
+            transform: rotate(180deg);
+            background: var(--amber);
+            color: var(--white);
+        }
+
+        .acc-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
+        .acc-chip {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            background: var(--white);
+            border: 1px solid var(--slate-300);
+            color: var(--slate-800);
+        }
+
+        .acc-chip.active-qty { background: var(--amber); color: var(--white); border-color: var(--amber); }
+        .acc-chip.total-amt { background: var(--slate-900); color: var(--white); border-color: var(--slate-900); }
+        .acc-breakdown { font-size: 0.82rem; color: var(--slate-700); font-weight: 600; }
+        .accordion-body { display: none; padding: 0.7rem; background: var(--white); }
+        .accordion-item.open .accordion-body { display: block; }
+
+        /* ==================== एक्सेल-स्टाईल टेबल ==================== */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--slate-300);
+            border-radius: 6px;
+            background: var(--white);
+        }
+
+        table.excel {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+            font-size: 0.86rem;
+        }
+
+        table.excel th, table.excel td {
+            border: 1px solid var(--slate-300);
+            padding: 0.5rem 0.6rem;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        table.excel th {
+            background: var(--slate-100);
+            color: var(--slate-900);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        table.excel tbody tr:nth-child(even) { background: #f8fafc; }
+        table.excel tbody tr:hover { background: #eef2ff; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .center { text-align: center; }
+
+        /* ==================== बॅजेस ==================== */
+        .badge {
+            display: inline-block;
+            padding: 0.16rem 0.5rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-rented { background: var(--amber-bg); color: var(--amber-dark); border: 1px solid #f59e0b; }
+        .badge-purchased { background: var(--emerald-bg); color: var(--emerald-dark); border: 1px solid #34d399; }
+        .badge-active { background: var(--danger-bg); color: var(--danger); }
+        .badge-returned, .badge-present { background: var(--emerald-bg); color: var(--emerald-dark); }
+        .badge-absent { background: var(--slate-200); color: var(--slate-700); }
+        .badge-loc { background: var(--primary-light); color: var(--primary-dark); }
+
+        /* ==================== समरी बॅनर व स्टॅट्स ==================== */
+        .summary-bar {
+            background: linear-gradient(135deg, var(--slate-900), var(--primary-dark));
+            color: var(--white);
+            padding: 1rem 1.2rem;
+            border-radius: var(--radius);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: var(--shadow);
+        }
+
+        .summary-bar.emerald { background: linear-gradient(135deg, var(--emerald-dark), var(--emerald)); }
+        .summary-label { font-size: 0.92rem; font-weight: 600; opacity: 0.95; }
+        .summary-sub { font-size: 0.78rem; opacity: 0.85; }
+        .summary-val { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius);
+            padding: 0.85rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-num { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+        .stat-lbl { font-size: 0.82rem; font-weight: 700; color: var(--slate-600); }
+        .empty { text-align: center; padding: 1.6rem 1rem; color: var(--slate-500); font-weight: 600; }
+        .actions-cell { display: flex; gap: 0.3rem; justify-content: center; }
+
+        /* ==================== क्विक-सिलेक्ट चिप्स ==================== */
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 0.85rem;
+            align-items: center;
+        }
+
+        .quick-chip-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            margin-right: 0.2rem;
+        }
+
+        .quick-chip {
+            background: var(--slate-100);
+            border: 1px solid var(--slate-300);
+            color: var(--slate-800);
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .quick-chip:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        .quick-chip.amber:hover {
+            background: var(--amber-bg);
+            border-color: var(--amber);
+            color: var(--amber-dark);
+        }
+
+        .quick-chip.emerald:hover {
+            background: var(--emerald-bg);
+            border-color: var(--emerald);
+            color: var(--emerald-dark);
+        }
+
+        /* ==================== मोडल आणि टोस्ट ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 1000;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.25rem;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .modal-title { font-size: 1.08rem; font-weight: 800; }
+
+        #toast {
+            position: fixed;
+            bottom: 78px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--slate-900);
+            color: var(--white);
+            padding: 0.65rem 1.1rem;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s;
+            z-index: 1100;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 768px) {
+            nav.main-nav {
+                position: fixed;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                border-bottom: none;
+                border-top: 2px solid var(--slate-200);
+                box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+            }
+
+            .tab-btn {
+                flex-direction: column;
+                font-size: 0.76rem;
+                padding: 0.5rem 0.2rem;
+                border-bottom: none;
+                border-top: 3px solid transparent;
+                gap: 0.15rem;
+            }
+
+            .tab-btn.active { border-top-color: var(--primary); border-bottom-color: transparent; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- हेडर -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <span>🏗️ बांधकाम साईट व्यवस्थापन</span>
+                <span class="badge-offline">ऑफलाईन</span>
+            </div>
+            <button class="icon-btn" onclick="openDataModal()">
+                <span>⚙️</span>
+                <span>बॅकअप / सेटिंग्स</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- नेव्हिगेशन टॅब्स -->
+    <nav class="main-nav">
+        <div class="nav-inner">
+            <button class="tab-btn active" onclick="switchTab('rented', this)">
+                <span>🔄</span>
+                <span>भाड्याचे सामान</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('purchased', this)">
+                <span>🛒</span>
+                <span>विकत घेतलेले सामान</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('site', this)">
+                <span>👷</span>
+                <span>साईट व कामगार</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- टॉप लोकेशन / साईट फिल्टर बार -->
+    <div class="location-bar">
+        <div class="location-bar-inner">
+            <div class="loc-pills" id="globalLocationPills"></div>
+            <div class="loc-actions">
+                <button class="btn btn-primary btn-sm" onclick="openAddSiteModal()">+ नवीन साईट</button>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <!-- ==================== १. भाड्याचे सामान ==================== -->
+        <section id="panel-rented" class="tab-panel active">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">➕ भाड्याचे सामान जोडा</div>
+                </div>
+                <div class="quick-chips" id="rentQuickChips"></div>
+                <form id="rentedForm" onsubmit="addRented(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="rName">मटेरियलचे नाव *</label>
+                            <input type="text" id="rName" list="rentNamesList" placeholder="उदा. मिक्सर, सेंटरिंग प्लेट" required>
+                            <datalist id="rentNamesList"></datalist>
+                        </div>
+                        <div class="form-group">
+                            <label for="rLocation">लोकेशन (स्टोअर / साईट) *</label>
+                            <select id="rLocation" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rRate">भाडे दर (₹ प्रति नग) *</label>
+                            <input type="number" id="rRate" step="any" min="0" placeholder="उदा. 500" oninput="calcRent()" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rQty">प्रमाण (Qty) *</label>
+                            <input type="number" id="rQty" step="any" min="0" placeholder="उदा. 2" oninput="calcRent()" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rStart">घेतल्याची तारीख *</label>
+                            <input type="date" id="rStart" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rEnd">परत करण्याची तारीख *</label>
+                            <input type="date" id="rEnd" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rTotal">एकूण रक्कम (₹)</label>
+                            <input type="number" id="rTotal" readonly style="background:var(--slate-100); font-weight:800;">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-amber">+ भाड्याचे सामान सेव्ह करा</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📋 मटेरियलनुसार यादी (क्लिक करून उघडा)</div>
+                </div>
+                <div id="rentedAccordion" class="accordion-list"></div>
+            </div>
+
+            <div class="summary-bar">
+                <div>
+                    <div class="summary-label" id="rentSumLabel">एकूण भाडे खर्च</div>
+                    <div class="summary-sub">ऑटो-सेव्ह चालू (इंटरनेटची गरज नाही)</div>
+                </div>
+                <div class="summary-val" id="rentSumValue">₹ 0</div>
+            </div>
+        </section>
+
+        <!-- ==================== २. विकत घेतलेले सामान ==================== -->
+        <section id="panel-purchased" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">➕ विकत घेतलेले सामान जोडा</div>
+                </div>
+                <div class="quick-chips" id="purQuickChips"></div>
+                <form id="purchasedForm" onsubmit="addPurchased(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="pDate">तारीख *</label>
+                            <input type="date" id="pDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pName">मटेरियलचे नाव *</label>
+                            <input type="text" id="pName" list="purNamesList" placeholder="उदा. सिमेंट गोण्या, सळई" required>
+                            <datalist id="purNamesList"></datalist>
+                        </div>
+                        <div class="form-group">
+                            <label for="pLocation">लोकेशन (स्टोअर / साईट) *</label>
+                            <select id="pLocation" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pQty">प्रमाण (Qty) *</label>
+                            <input type="number" id="pQty" step="any" min="0" placeholder="उदा. 50" oninput="calcPurchased()" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pPrice">एका नगाची किंमत (₹) *</label>
+                            <input type="number" id="pPrice" step="any" min="0" placeholder="उदा. 380" oninput="calcPurchased()" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pTotal">एकूण किंमत (₹)</label>
+                            <input type="number" id="pTotal" readonly style="background:var(--slate-100); font-weight:800;">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-emerald">+ विकत घेतलेले सामान सेव्ह करा</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📊 खरेदी मटेरियल एक्सेल शीट</div>
+                </div>
+                <div class="table-wrap">
+                    <table class="excel">
+                        <thead>
+                            <tr>
+                                <th>तारीख</th>
+                                <th>मटेरियलचे नाव</th>
+                                <th>लोकेशन</th>
+                                <th class="num">प्रमाण</th>
+                                <th class="num">एका नगाची किंमत (₹)</th>
+                                <th class="num">एकूण किंमत (₹)</th>
+                                <th class="center">कृती</th>
+                            </tr>
+                        </thead>
+                        <tbody id="purchasedTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="summary-bar emerald">
+                <div>
+                    <div class="summary-label" id="purSumLabel">एकूण गुंतवणूक (Total Investment)</div>
+                    <div class="summary-sub" id="purOverallSub">सर्व साईट्स मिळून एकूण: ₹ 0</div>
+                </div>
+                <div class="summary-val" id="purSumValue">₹ 0</div>
+            </div>
+        </section>
+
+        <!-- ==================== ३. साईट व कामगार ==================== -->
+        <section id="panel-site" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📍 साईट / लोकेशन निवडा</div>
+                    <select id="siteTabSelect" onchange="renderSiteTab()" style="width:auto; min-width:220px; font-weight:700;"></select>
+                </div>
+                <div class="stats-grid" style="margin-bottom:0;">
+                    <div class="stat-card">
+                        <div class="stat-num" id="stTotalWorkers">0</div>
+                        <div class="stat-lbl">एकूण कामगार</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stPresentWorkers" style="color:var(--emerald)">0</div>
+                        <div class="stat-lbl">आज उपस्थित</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stMatCount" style="color:var(--amber-dark)">0</div>
+                        <div class="stat-lbl">उपलब्ध मटेरियल नोंदी</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">👷 कामगार जोडा (<span id="wLocTitle"></span>)</div>
+                </div>
+                <form id="workerForm" onsubmit="addWorker(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="wName">कामगाराचे नाव *</label>
+                            <input type="text" id="wName" placeholder="उदा. रमेश पाटील" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="wRole">कामाचा प्रकार *</label>
+                            <select id="wRole">
+                                <option value="गवंडी">गवंडी</option>
+                                <option value="मजूर / हेल्पर">मजूर / हेल्पर</option>
+                                <option value="सुतार">सुतार</option>
+                                <option value="फिटर">फिटर</option>
+                                <option value="इलेक्ट्रिशियन">इलेक्ट्रिशियन</option>
+                                <option value="प्लंबर">प्लंबर</option>
+                                <option value="पेंटर">पेंटर</option>
+                                <option value="इतर">इतर</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="wWage">रोजंदारी (₹ ऐच्छिक)</label>
+                            <input type="number" id="wWage" step="any" min="0" placeholder="उदा. 600">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">+ कामगार जोडा</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">कामगारांची यादी व उपस्थिती</div>
+                </div>
+                <div class="table-wrap">
+                    <table class="excel">
+                        <thead>
+                            <tr>
+                                <th>नाव</th>
+                                <th>काम</th>
+                                <th class="num">रोजंदारी (₹)</th>
+                                <th class="center">स्थिती</th>
+                                <th class="center">कृती</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">📦 वापरलेले / उपलब्ध सामान (एकत्रित यादी)</div>
+                </div>
+                <div class="table-wrap">
+                    <table class="excel">
+                        <thead>
+                            <tr>
+                                <th>तारीख</th>
+                                <th>मटेरियलचे नाव</th>
+                                <th class="num">प्रमाण (Qty)</th>
+                                <th class="center">प्रकार</th>
+                                <th class="center">स्थिती</th>
+                            </tr>
+                        </thead>
+                        <tbody id="siteMaterialsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- मोडल: नवीन साईट जोडा -->
+    <div id="addSiteModal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">+ नवीन साईट जोडा</div>
+                <button class="btn btn-outline btn-sm" onclick="closeModal('addSiteModal')">✕</button>
+            </div>
+            <form onsubmit="submitNewSite(event)">
+                <div class="form-group">
+                    <label for="newSiteInput">साईटचे नाव *</label>
+                    <input type="text" id="newSiteInput" placeholder="उदा. साईट ३ - सांगली" required>
+                </div>
+                <div class="form-actions" style="justify-content:flex-end;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addSiteModal')">रद्द करा</button>
+                    <button type="submit" class="btn btn-primary">साईट जोडा</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- मोडल: साईट डिलीट कन्फर्मेशन -->
+    <div id="deleteSiteModal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">⚠️ साईट डिलीट करायची का?</div>
+                <button class="btn btn-outline btn-sm" onclick="closeModal('deleteSiteModal')">✕</button>
+            </div>
+            <p id="deleteSiteText" style="font-size:0.9rem; color:var(--slate-700); margin-bottom:1rem;"></p>
+            <div class="form-actions" style="justify-content:flex-end;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('deleteSiteModal')">रद्द करा</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDeleteSite()">होय, डिलीट करा</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- मोडल: डेटा बॅकअप आणि रिस्टोअर (100% Local) -->
+    <div id="dataModal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">⚙️ बॅकअप आणि Google अकाउंट</div>
+                <button class="btn btn-outline btn-sm" onclick="closeModal('dataModal')">✕</button>
+            </div>
+
+            <!-- Google Sign-In Section -->
+            <div style="background:var(--primary-light); border:1px solid #c7d2fe; border-radius:10px; padding:0.85rem; margin-bottom:1rem;">
+                <div style="font-size:0.92rem; font-weight:800; color:var(--primary-dark); margin-bottom:0.35rem;">🔐 Google अकाउंटने साईन-इन करा</div>
+                <div id="googleAuthStatus" style="font-size:0.82rem; color:var(--slate-700); margin-bottom:0.6rem;">
+                    लॉग-इन केलेले नाही (डेटा सध्या फक्त या फोनवर सेव्ह आहे)
+                </div>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button type="button" id="btnGoogleSignIn" class="btn btn-primary" style="flex:1;" onclick="signInWithGoogle()">🔵 Google ने साईन-इन करा</button>
+                    <button type="button" id="btnGoogleSignOut" class="btn btn-outline" style="flex:1; display:none;" onclick="signOutGoogle()">🚪 लॉग-आउट</button>
+                </div>
+                <div id="cloudSyncControls" style="display:none; gap:0.5rem; flex-wrap:wrap; margin-top:0.55rem;">
+                    <button type="button" class="btn btn-emerald btn-sm" style="flex:1;" onclick="saveToCloud(true)">☁️ आता क्लाउडवर सेव्ह करा</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="loadFromCloud(true)">⬇️ क्लाउडवरून लोड करा</button>
+                </div>
+            </div>
+
+            <p style="font-size:0.84rem; color:var(--slate-600); margin-bottom:0.75rem;">
+                तुमचा सर्व डेटा आपोआप या डिव्हाईसवर सेव्ह होतो. तसेच खालील बटणावरून मॅन्युअल बॅकअप फाईलही घेऊ शकता:
+            </p>
+            <div style="display:flex; flex-direction:column; gap:0.55rem;">
+                <button class="btn btn-primary" onclick="exportJSON()">💾 बॅकअप फाईल डाऊनलोड करा (JSON)</button>
+                <button class="btn btn-emerald" onclick="document.getElementById('importFileInput').click()">📂 बॅकअप फाईल अपलोड करा (Restore)</button>
+                <button class="btn btn-outline" onclick="copyBackupData()">📋 संपूर्ण डेटा कॉपी करा (Copy Data)</button>
+                <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importJSON(event)">
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- Firebase SDK (Google Sign-In + Cloud Firestore) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 👉 तुमचे Firebase Project Config इथे पेस्ट करा (फक्त एकदाच)
+        const firebaseConfig = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bandhkam-site-app';
+        let fbAuth = null;
+        let fbDb = null;
+        let currentUser = null;
+        const provider = new GoogleAuthProvider();
+
+        function isConfigReady() {
+            return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+        }
+
+        function updateAuthUI(user) {
+            const statusEl = document.getElementById('googleAuthStatus');
+            const signInBtn = document.getElementById('btnGoogleSignIn');
+            const signOutBtn = document.getElementById('btnGoogleSignOut');
+            const syncBox = document.getElementById('cloudSyncControls');
+            if (!statusEl) return;
+
+            if (user) {
+                statusEl.textContent = `✅ लॉग-इन: ${user.displayName || user.email || 'Google User'} (ऑटो क्लाउड बॅकअप चालू)`;
+                signInBtn.style.display = 'none';
+                signOutBtn.style.display = 'inline-flex';
+                syncBox.style.display = 'flex';
+            } else {
+                statusEl.textContent = 'लॉग-इन केलेले नाही (डेटा सध्या फक्त या फोनवर सेव्ह आहे)';
+                signInBtn.style.display = 'inline-flex';
+                signOutBtn.style.display = 'none';
+                syncBox.style.display = 'none';
+            }
+        }
+
+        if (isConfigReady()) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                fbAuth = getAuth(app);
+                fbDb = getFirestore(app);
+                onAuthStateChanged(fbAuth, async (user) => {
+                    currentUser = user;
+                    updateAuthUI(user);
+                    if (user) {
+                        await window.loadFromCloud(false);
+                    }
+                });
+            } catch (e) {
+                console.error('Firebase init error:', e);
+            }
+        }
+
+        window.signInWithGoogle = async function() {
+            if (!fbAuth) {
+                showToast('कृपया आधी firebaseConfig सेट करा.');
+                return;
+            }
+            try {
+                await signInWithPopup(fbAuth, provider);
+                showToast('Google ने यशस्वीरित्या लॉग-इन झाले!');
+            } catch (e) {
+                showToast('लॉग-इन रद्द झाले किंवा इंटरनेट नाही.');
+            }
+        };
+
+        window.signOutGoogle = async function() {
+            if (!fbAuth) return;
+            try {
+                await signOut(fbAuth);
+                showToast('लॉग-आउट झाले.');
+            } catch (e) {
+                showToast('लॉग-आउट करताना त्रुटी आली.');
+            }
+        };
+
+        window.saveToCloud = async function(showMessage = false) {
+            if (!fbDb || !currentUser) return;
+            try {
+                const ref = doc(fbDb, 'artifacts', appId, 'users', currentUser.uid, 'backup', 'latest');
+                await setDoc(ref, {
+                    updatedAt: new Date().toISOString(),
+                    state: state
+                });
+                if (showMessage) showToast('डेटा Google क्लाउडवर सेव्ह झाला!');
+            } catch (e) {
+                if (showMessage) showToast('क्लाउडवर सेव्ह करता आले नाही.');
+            }
+        };
+
+        window.loadFromCloud = async function(showMessage = false) {
+            if (!fbDb || !currentUser) return;
+            try {
+                const ref = doc(fbDb, 'artifacts', appId, 'users', currentUser.uid, 'backup', 'latest');
+                const snap = await getDoc(ref);
+                if (snap.exists() && snap.data().state) {
+                    const s = snap.data().state;
+                    if (Array.isArray(s.locations) && Array.isArray(s.rented) && Array.isArray(s.purchased) && Array.isArray(s.workers)) {
+                        state = {
+                            locations: s.locations,
+                            activeFilter: typeof s.activeFilter === 'string' ? s.activeFilter : 'ALL',
+                            rented: s.rented,
+                            purchased: s.purchased,
+                            workers: s.workers
+                        };
+                        if (!state.locations.includes(STORE_ROOM)) state.locations.unshift(STORE_ROOM);
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                        renderAll();
+                        if (showMessage) showToast('क्लाउडवरून डेटा यशस्वीरित्या लोड झाला!');
+                    }
+                } else if (showMessage) {
+                    showToast('क्लाउडवर अजून कोणताही बॅकअप नाही.');
+                }
+            } catch (e) {
+                if (showMessage) showToast('क्लाउडवरून डेटा वाचता आला नाही.');
+            }
+        };
+    </script>
+
+    <script>
+        /* ==================== कॉन्स्टंट्स आणि डिफॉल्ट डेटा ==================== */
+        const STORE_ROOM = 'स्टोअर रूम (Store Room)';
+        const STORAGE_KEY = 'bandhkam_offline_app_v5';
+        const SHEETS_CONFIG_KEY = 'bandhkam_sheets_config_v1';
+
+        // 👉 फक्त इथे तुमची Google Apps Script URL आणि Secret Token पेस्ट करा आणि भावाकडे फाईल पाठवा:
+        const DEFAULT_SHEETS_URL = '';
+        const DEFAULT_SHEETS_TOKEN = '';
+
+        const DEFAULT_RENTED_MATERIALS = [
+            'प्लेट',
+            'शिखंजे',
+            'जॅक',
+            'स्पॅन',
+            'छोटे मशीन'
+        ];
+
+        const DEFAULT_PURCHASED_MATERIALS = [
+            'Plywood',
+            'फळी आणि पट्टी',
+            'बांबू'
+        ];
+
+        let state = {
+            locations: [],
+            activeFilter: 'ALL',
+            rented: [],
+            purchased: [],
+            workers: []
+        };
+
+        let openGroups = new Set();
+        let sitePendingDelete = null;
+
+        function getSeedData() {
+            const today = new Date().toISOString().split('T')[0];
+            return {
+                locations: [STORE_ROOM, 'कोल्हापूर साईट', 'पुणे साईट'],
+                activeFilter: 'ALL',
+                rented: [
+                    { id: 'r1', name: 'प्लेट', location: 'कोल्हापूर साईट', rate: 30, qty: 40, startDate: '2026-12-01', endDate: '2026-12-31', total: 1200, status: 'चालू' },
+                    { id: 'r2', name: 'प्लेट', location: STORE_ROOM, rate: 30, qty: 10, startDate: '2026-12-02', endDate: '2026-12-31', total: 300, status: 'चालू' },
+                    { id: 'r3', name: 'शिखंजे', location: 'पुणे साईट', rate: 25, qty: 50, startDate: '2026-12-05', endDate: '2027-01-05', total: 1250, status: 'चालू' },
+                    { id: 'r4', name: 'जॅक', location: 'कोल्हापूर साईट', rate: 40, qty: 30, startDate: '2026-12-08', endDate: '2027-01-08', total: 1200, status: 'चालू' },
+                    { id: 'r5', name: 'स्पॅन', location: 'पुणे साईट', rate: 45, qty: 20, startDate: '2026-12-10', endDate: '2027-01-10', total: 900, status: 'चालू' },
+                    { id: 'r6', name: 'छोटे मशीन', location: STORE_ROOM, rate: 500, qty: 1, startDate: '2026-12-12', endDate: '2027-01-12', total: 500, status: 'चालू' }
+                ],
+                purchased: [
+                    { id: 'p1', date: '2026-12-02', name: 'Plywood', location: 'कोल्हापूर साईट', qty: 20, price: 850, total: 17000 },
+                    { id: 'p2', date: '2026-12-08', name: 'फळी आणि पट्टी', location: 'पुणे साईट', qty: 30, price: 320, total: 9600 },
+                    { id: 'p3', date: today, name: 'बांबू', location: STORE_ROOM, qty: 50, price: 140, total: 7000 }
+                ],
+                workers: [
+                    { id: 'w1', location: 'कोल्हापूर साईट', name: 'रमेश पाटील', role: 'गवंडी', wage: 750, status: 'उपस्थित' },
+                    { id: 'w2', location: 'कोल्हापूर साईट', name: 'सुरेश जाधव', role: 'मजूर / हेल्पर', wage: 500, status: 'उपस्थित' },
+                    { id: 'w3', location: 'पुणे साईट', name: 'विलास मोरे', role: 'फिटर', wage: 700, status: 'अनुपस्थित' }
+                ]
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.locations = Array.isArray(parsed.locations) && parsed.locations.length ? parsed.locations : [STORE_ROOM];
+                    if (!state.locations.includes(STORE_ROOM)) state.locations.unshift(STORE_ROOM);
+                    state.activeFilter = parsed.activeFilter || 'ALL';
+                    state.rented = Array.isArray(parsed.rented) ? parsed.rented : [];
+                    state.purchased = Array.isArray(parsed.purchased) ? parsed.purchased : [];
+                    state.workers = Array.isArray(parsed.workers) ? parsed.workers : [];
+                } else {
+                    state = getSeedData();
+                    openGroups.add('प्लेट');
+                    saveState();
+                }
+            } catch (e) {
+                state = getSeedData();
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('स्टोरेज पूर्ण झाले आहे किंवा सेव्ह करता आले नाही.');
+            }
+            if (typeof window.saveToCloud === 'function') {
+                window.saveToCloud(false);
+            }
+        }
+
+        /* ==================== उपयुक्त फंक्शन्स ==================== */
+        function uid() {
+            return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        }
+
+        function formatINR(val) {
+            return '₹ ' + (Number(val) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        }
+
+        function esc(str) {
+            const d = document.createElement('div');
+            d.textContent = str == null ? '' : String(str);
+            return d.innerHTML;
+        }
+
+        function shortLocName(loc) {
+            if (loc === STORE_ROOM) return 'स्टोअर';
+            return loc.replace(' साईट', '').trim();
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+        }
+
+        function openAddSiteModal() {
+            document.getElementById('addSiteModal').classList.add('open');
+            document.getElementById('newSiteInput').focus();
+        }
+
+        function openDataModal() {
+            document.getElementById('dataModal').classList.add('open');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function switchTab(name, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('panel-' + name).classList.add('active');
+            btn.classList.add('active');
+            if (name === 'site') renderSiteTab();
+        }
+
+        /* ==================== साईट / लोकेशन व्यवस्थापन (Add & Delete) ==================== */
+        function setFilter(loc) {
+            state.activeFilter = loc;
+            saveState();
+            renderAll();
+        }
+
+        function submitNewSite(e) {
+            e.preventDefault();
+            const input = document.getElementById('newSiteInput');
+            const name = input.value.trim();
+            if (!name) return;
+            if (state.locations.includes(name)) {
+                showToast('ही साईट आधीच उपलब्ध आहे!');
+                return;
+            }
+            state.locations.push(name);
+            state.activeFilter = name;
+            input.value = '';
+            saveState();
+            closeModal('addSiteModal');
+            renderAll();
+            showToast(`"${name}" साईट जोडली गेली!`);
+        }
+
+        function requestDeleteSite(loc, event) {
+            event.stopPropagation();
+            if (loc === STORE_ROOM) return;
+            sitePendingDelete = loc;
+            document.getElementById('deleteSiteText').textContent =
+                `तुम्हाला "${loc}" ही साईट डिलीट करायची आहे का? या साईटवरील भाड्याचे सामान, खरेदी आणि कामगारांच्या नोंदीही काढून टाकल्या जातील.`;
+            document.getElementById('deleteSiteModal').classList.add('open');
+        }
+
+        function confirmDeleteSite() {
+            if (!sitePendingDelete) return;
+            const target = sitePendingDelete;
+            state.locations = state.locations.filter(l => l !== target);
+            state.rented = state.rented.filter(r => r.location !== target);
+            state.purchased = state.purchased.filter(p => p.location !== target);
+            state.workers = state.workers.filter(w => w.location !== target);
+            if (state.activeFilter === target) state.activeFilter = 'ALL';
+            sitePendingDelete = null;
+            saveState();
+            closeModal('deleteSiteModal');
+            renderAll();
+            showToast(`"${target}" साईट डिलीट केली!`);
+        }
+
+        function renderLocationControls() {
+            const pills = document.getElementById('globalLocationPills');
+            let html = `
+                <div class="loc-pill-wrap ${state.activeFilter === 'ALL' ? 'active' : ''}">
+                    <button class="loc-pill" onclick="setFilter('ALL')">सर्व लोकेशन्स</button>
+                </div>`;
+
+            html += state.locations.map(loc => {
+                const isActive = state.activeFilter === loc;
+                const safeLoc = esc(loc).replace(/'/g, "\\'");
+                const label = loc === STORE_ROOM ? '📦 स्टोअर रूम' : '📍 ' + esc(loc);
+                const delBtn = loc === STORE_ROOM ? '' :
+                    `<button class="loc-del-btn" title="साईट डिलीट करा" onclick="requestDeleteSite('${safeLoc}', event)">✕</button>`;
+                return `
+                    <div class="loc-pill-wrap ${isActive ? 'active' : ''}">
+                        <button class="loc-pill" onclick="setFilter('${safeLoc}')">${label}</button>
+                        ${delBtn}
+                    </div>`;
+            }).join('');
+            pills.innerHTML = html;
+
+            const opts = state.locations.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+            const rLoc = document.getElementById('rLocation');
+            const pLoc = document.getElementById('pLocation');
+            const sLoc = document.getElementById('siteTabSelect');
+
+            const prevS = sLoc.value;
+            rLoc.innerHTML = opts;
+            pLoc.innerHTML = opts;
+            sLoc.innerHTML = opts;
+
+            if (state.activeFilter !== 'ALL' && state.locations.includes(state.activeFilter)) {
+                rLoc.value = state.activeFilter;
+                pLoc.value = state.activeFilter;
+                sLoc.value = state.activeFilter;
+            } else if (state.locations.includes(prevS)) {
+                sLoc.value = prevS;
+            }
+        }
+
+        /* ==================== १. भाड्याचे सामान ==================== */
+        function calcRent() {
+            const rate = parseFloat(document.getElementById('rRate').value) || 0;
+            const qty = parseFloat(document.getElementById('rQty').value) || 0;
+            document.getElementById('rTotal').value = Math.round(rate * qty * 100) / 100;
+        }
+
+        function selectQuickRent(name) {
+            const input = document.getElementById('rName');
+            input.value = name;
+            openGroups.add(name);
+            renderRented();
+            input.focus();
+        }
+
+        function addRented(e) {
+            e.preventDefault();
+            const name = document.getElementById('rName').value.trim();
+            const rate = parseFloat(document.getElementById('rRate').value) || 0;
+            const qty = parseFloat(document.getElementById('rQty').value) || 0;
+            const total = Math.round(rate * qty * 100) / 100;
+            state.rented.push({
+                id: uid(),
+                name,
+                location: document.getElementById('rLocation').value,
+                rate,
+                qty,
+                startDate: document.getElementById('rStart').value,
+                endDate: document.getElementById('rEnd').value,
+                total,
+                status: 'चालू'
+            });
+            openGroups.add(name);
+            saveState();
+            document.getElementById('rName').value = '';
+            document.getElementById('rRate').value = '';
+            document.getElementById('rQty').value = '';
+            document.getElementById('rTotal').value = '';
+            renderAll();
+            showToast(`"${name}" भाड्याची नोंद सेव्ह झाली!`);
+        }
+
+        function toggleGroup(name) {
+            if (openGroups.has(name)) {
+                openGroups.delete(name);
+            } else {
+                openGroups.add(name);
+            }
+            renderRented();
+        }
+
+        function toggleRentStatus(id) {
+            const item = state.rented.find(x => x.id === id);
+            if (!item) return;
+            item.status = item.status === 'परत केले' ? 'चालू' : 'परत केले';
+            saveState();
+            renderAll();
+            showToast(`${item.name}: ${item.status}`);
+        }
+
+        function deleteRented(id) {
+            const item = state.rented.find(x => x.id === id);
+            if (!item) return;
+            state.rented = state.rented.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast(`"${item.name}" ची नोंद डिलीट केली!`);
+        }
+
+        function clearReturnedByMaterial(matName) {
+            const filter = state.activeFilter;
+            const before = state.rented.length;
+            state.rented = state.rented.filter(x => {
+                const matchMat = x.name === matName;
+                const matchLoc = filter === 'ALL' || x.location === filter;
+                const isReturned = x.status === 'परत केले';
+                return !(matchMat && matchLoc && isReturned);
+            });
+            const removed = before - state.rented.length;
+            if (removed > 0) {
+                saveState();
+                renderAll();
+                showToast(`${removed} परत केलेली नोंद डिलीट केली!`);
+            } else {
+                showToast('डिलीट करण्यासाठी परत केलेली नोंद नाही.');
+            }
+        }
+
+        function renderRented() {
+            const container = document.getElementById('rentedAccordion');
+            const datalist = document.getElementById('rentNamesList');
+            const quickChips = document.getElementById('rentQuickChips');
+
+            const allNames = [...new Set([...DEFAULT_RENTED_MATERIALS, ...state.rented.map(i => i.name)])];
+            datalist.innerHTML = allNames.map(n => `<option value="${esc(n)}">`).join('');
+
+            quickChips.innerHTML = `<span class="quick-chip-label">त्वरित निवडा:</span>` +
+                allNames.map(n => {
+                    const safeN = esc(n).replace(/'/g, "\\'");
+                    return `<button type="button" class="quick-chip amber" onclick="selectQuickRent('${safeN}')">${esc(n)}</button>`;
+                }).join('');
+
+            const filter = state.activeFilter;
+            const filtered = filter === 'ALL' ? state.rented : state.rented.filter(i => i.location === filter);
+
+            document.getElementById('rentSumLabel').textContent =
+                filter === 'ALL' ? 'एकूण भाडे खर्च (सर्व लोकेशन्स)' : `एकूण भाडे खर्च (${filter})`;
+
+            const groups = {};
+            DEFAULT_RENTED_MATERIALS.forEach(m => { groups[m] = []; });
+
+            let totalAll = 0;
+            filtered.forEach(item => {
+                totalAll += Number(item.total) || 0;
+                if (!groups[item.name]) groups[item.name] = [];
+                groups[item.name].push(item);
+            });
+
+            const orderedKeys = [
+                ...DEFAULT_RENTED_MATERIALS,
+                ...Object.keys(groups).filter(k => !DEFAULT_RENTED_MATERIALS.includes(k)).sort((a, b) => a.localeCompare(b, 'mr'))
+            ];
+
+            container.innerHTML = orderedKeys.map(matName => {
+                const items = (groups[matName] || []).slice().sort((a, b) => (a.startDate || '').localeCompare(b.startDate || ''));
+                const isOpen = openGroups.has(matName);
+                const activeItems = items.filter(i => i.status !== 'परत केले');
+                const returnedCount = items.filter(i => i.status === 'परत केले').length;
+                const activeQty = activeItems.reduce((s, i) => s + (Number(i.qty) || 0), 0);
+                const groupAmt = items.reduce((s, i) => s + (Number(i.total) || 0), 0);
+
+                const locMap = {};
+                activeItems.forEach(i => {
+                    const short = shortLocName(i.location);
+                    locMap[short] = (locMap[short] || 0) + (Number(i.qty) || 0);
+                });
+                const breakdownText = Object.keys(locMap).length
+                    ? Object.entries(locMap).map(([k, v]) => `${k}: ${v}`).join(' | ')
+                    : (items.length ? 'सर्व सामान परत केले आहे' : 'अजून नोंद नाही (वरच्या फॉर्ममधून जोडा)');
+
+                const rows = items.length ? items.map(item => {
+                    const ret = item.status === 'परत केले';
+                    return `
+                        <tr>
+                            <td>${esc(item.startDate)}</td>
+                            <td><span class="badge badge-loc">${esc(item.location)}</span></td>
+                            <td class="num">${formatINR(item.rate)}</td>
+                            <td class="num"><strong>${item.qty}</strong></td>
+                            <td>${esc(item.endDate)}</td>
+                            <td class="num"><strong>${formatINR(item.total)}</strong></td>
+                            <td class="center"><span class="badge ${ret ? 'badge-returned' : 'badge-active'}">${esc(item.status)}</span></td>
+                            <td class="center">
+                                <div class="actions-cell">
+                                    <button class="btn btn-sm ${ret ? 'btn-outline' : 'btn-emerald'}" onclick="toggleRentStatus('${item.id}')">${ret ? '↩ चालू' : '✔ परत केले'}</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteRented('${item.id}')">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('') : `<tr><td colspan="8" class="empty" style="padding:0.9rem;">या लोकेशनसाठी "${esc(matName)}" ची नोंद नाही.</td></tr>`;
+
+                const safeMat = esc(matName).replace(/'/g, "\\'");
+                const clearRetBtn = returnedCount > 0
+                    ? `<button type="button" class="btn btn-sm btn-danger" onclick="event.stopPropagation(); clearReturnedByMaterial('${safeMat}')">🧹 परत केलेले हटवा (${returnedCount})</button>`
+                    : '';
+                return `
+                    <div class="accordion-item ${isOpen ? 'open' : ''}">
+                        <div class="accordion-header" onclick="toggleGroup('${safeMat}')">
+                            <div class="acc-top">
+                                <div class="acc-name">
+                                    <span class="acc-chevron">▼</span>
+                                    <span>${esc(matName)}</span>
+                                </div>
+                                <div class="acc-meta">
+                                    <span class="acc-chip active-qty">चालू प्रमाण: ${activeQty}</span>
+                                    <span class="acc-chip total-amt">${formatINR(groupAmt)}</span>
+                                    ${clearRetBtn}
+                                </div>
+                            </div>
+                            <div class="acc-breakdown">📍 विभागणी: ${esc(breakdownText)}</div>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="table-wrap">
+                                <table class="excel">
+                                    <thead>
+                                        <tr>
+                                            <th>घेतल्याची तारीख</th>
+                                            <th>लोकेशन</th>
+                                            <th class="num">भाडे दर (₹)</th>
+                                            <th class="num">प्रमाण</th>
+                                            <th>परत करण्याची तारीख</th>
+                                            <th class="num">एकूण रक्कम (₹)</th>
+                                            <th class="center">स्थिती</th>
+                                            <th class="center">कृती</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>${rows}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('rentSumValue').textContent = formatINR(totalAll);
+        }
+
+        /* ==================== २. विकत घेतलेले सामान ==================== */
+        function calcPurchased() {
+            const qty = parseFloat(document.getElementById('pQty').value) || 0;
+            const price = parseFloat(document.getElementById('pPrice').value) || 0;
+            document.getElementById('pTotal').value = Math.round(qty * price * 100) / 100;
+        }
+
+        function selectQuickPur(name) {
+            const input = document.getElementById('pName');
+            input.value = name;
+            input.focus();
+        }
+
+        function addPurchased(e) {
+            e.preventDefault();
+            const qty = parseFloat(document.getElementById('pQty').value) || 0;
+            const price = parseFloat(document.getElementById('pPrice').value) || 0;
+            state.purchased.push({
+                id: uid(),
+                date: document.getElementById('pDate').value,
+                name: document.getElementById('pName').value.trim(),
+                location: document.getElementById('pLocation').value,
+                qty: qty,
+                price: price,
+                total: Math.round(qty * price * 100) / 100
+            });
+            saveState();
+            document.getElementById('pName').value = '';
+            document.getElementById('pQty').value = '';
+            document.getElementById('pPrice').value = '';
+            document.getElementById('pTotal').value = '';
+            renderAll();
+            showToast('खरेदीची नोंद सेव्ह झाली!');
+        }
+
+        function deletePurchased(id) {
+            state.purchased = state.purchased.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('खरेदीची नोंद डिलीट केली!');
+        }
+
+        function renderPurchased() {
+            const tbody = document.getElementById('purchasedTableBody');
+            const datalist = document.getElementById('purNamesList');
+            const quickChips = document.getElementById('purQuickChips');
+
+            const allNames = [...new Set([...DEFAULT_PURCHASED_MATERIALS, ...state.purchased.map(i => i.name)])];
+            datalist.innerHTML = allNames.map(n => `<option value="${esc(n)}">`).join('');
+
+            quickChips.innerHTML = `<span class="quick-chip-label">त्वरित निवडा:</span>` +
+                allNames.map(n => {
+                    const safeN = esc(n).replace(/'/g, "\\'");
+                    return `<button type="button" class="quick-chip emerald" onclick="selectQuickPur('${safeN}')">${esc(n)}</button>`;
+                }).join('');
+
+            const filter = state.activeFilter;
+            const filtered = (filter === 'ALL' ? state.purchased : state.purchased.filter(i => i.location === filter))
+                .slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const overallSum = state.purchased.reduce((s, i) => s + (Number(i.total) || 0), 0);
+            const filteredSum = filtered.reduce((s, i) => s + (Number(i.total) || 0), 0);
+
+            document.getElementById('purSumLabel').textContent =
+                filter === 'ALL' ? 'एकूण गुंतवणूक (सर्व लोकेशन्स)' : `एकूण गुंतवणूक (${filter})`;
+            document.getElementById('purSumValue').textContent = formatINR(filteredSum);
+            document.getElementById('purOverallSub').textContent = `सर्व लोकेशन्स मिळून एकूण गुंतवणूक: ${formatINR(overallSum)}`;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="empty">या लोकेशनसाठी कोणतीही खरेदी नोंद नाही.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr>
+                    <td>${esc(item.date)}</td>
+                    <td><strong>${esc(item.name)}</strong></td>
+                    <td><span class="badge badge-loc">${esc(item.location)}</span></td>
+                    <td class="num">${item.qty}</td>
+                    <td class="num">${formatINR(item.price)}</td>
+                    <td class="num"><strong>${formatINR(item.total)}</strong></td>
+                    <td class="center">
+                        <button class="btn btn-sm btn-danger" onclick="deletePurchased('${item.id}')">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /* ==================== ३. साईट व कामगार ==================== */
+        function addWorker(e) {
+            e.preventDefault();
+            const loc = document.getElementById('siteTabSelect').value;
+            state.workers.push({
+                id: uid(),
+                location: loc,
+                name: document.getElementById('wName').value.trim(),
+                role: document.getElementById('wRole').value,
+                wage: document.getElementById('wWage').value ? Number(document.getElementById('wWage').value) : '',
+                status: 'उपस्थित'
+            });
+            saveState();
+            document.getElementById('wName').value = '';
+            document.getElementById('wWage').value = '';
+            renderSiteTab();
+            showToast('कामगार जोडला गेला!');
+        }
+
+        function toggleWorker(id) {
+            const w = state.workers.find(x => x.id === id);
+            if (!w) return;
+            w.status = w.status === 'उपस्थित' ? 'अनुपस्थित' : 'उपस्थित';
+            saveState();
+            renderSiteTab();
+            showToast(`${w.name}: ${w.status}`);
+        }
+
+        function deleteWorker(id) {
+            state.workers = state.workers.filter(x => x.id !== id);
+            saveState();
+            renderSiteTab();
+            showToast('कामगार डिलीट केला!');
+        }
+
+        function renderSiteTab() {
+            const loc = document.getElementById('siteTabSelect').value || state.locations[0];
+            document.getElementById('wLocTitle').textContent = loc;
+
+            const workers = state.workers.filter(w => w.location === loc);
+            const present = workers.filter(w => w.status === 'उपस्थित').length;
+            document.getElementById('stTotalWorkers').textContent = workers.length;
+            document.getElementById('stPresentWorkers').textContent = present;
+
+            const wBody = document.getElementById('workersTableBody');
+            if (!workers.length) {
+                wBody.innerHTML = `<tr><td colspan="5" class="empty">या लोकेशनसाठी अजून कामगार जोडलेला नाही.</td></tr>`;
+            } else {
+                wBody.innerHTML = workers.map(w => {
+                    const isP = w.status === 'उपस्थित';
+                    return `
+                        <tr>
+                            <td><strong>${esc(w.name)}</strong></td>
+                            <td>${esc(w.role)}</td>
+                            <td class="num">${w.wage ? formatINR(w.wage) : '-'}</td>
+                            <td class="center"><span class="badge ${isP ? 'badge-present' : 'badge-absent'}">${esc(w.status)}</span></td>
+                            <td class="center">
+                                <div class="actions-cell">
+                                    <button class="btn btn-sm ${isP ? 'btn-outline' : 'btn-emerald'}" onclick="toggleWorker('${w.id}')">${isP ? 'अनुपस्थित' : 'उपस्थित'}</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteWorker('${w.id}')">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const combined = [
+                ...state.rented.filter(r => r.location === loc).map(r => ({
+                    date: r.startDate, name: r.name, qty: r.qty, type: 'भाड्याचे', status: r.status
+                })),
+                ...state.purchased.filter(p => p.location === loc).map(p => ({
+                    date: p.date, name: p.name, qty: p.qty, type: 'विकत घेतलेले', status: 'उपलब्ध'
+                }))
+            ].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            document.getElementById('stMatCount').textContent = combined.length;
+
+            const mBody = document.getElementById('siteMaterialsBody');
+            if (!combined.length) {
+                mBody.innerHTML = `<tr><td colspan="5" class="empty">या लोकेशनवर कोणतेही मटेरियल उपलब्ध नाही.</td></tr>`;
+            } else {
+                mBody.innerHTML = combined.map(m => `
+                    <tr>
+                        <td>${esc(m.date)}</td>
+                        <td><strong>${esc(m.name)}</strong></td>
+                        <td class="num">${m.qty}</td>
+                        <td class="center"><span class="badge ${m.type === 'भाड्याचे' ? 'badge-rented' : 'badge-purchased'}">${m.type}</span></td>
+                        <td class="center"><span class="badge ${m.status === 'चालू' ? 'badge-active' : 'badge-returned'}">${esc(m.status)}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        /* ==================== डेटा बॅकअप / रिस्टोअर / कॉपी ==================== */
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bandhkam_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('बॅकअप फाईल डाऊनलोड झाली!');
+        }
+
+        function copyBackupData() {
+            const text = JSON.stringify(state);
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('संपूर्ण डेटा कॉपी झाला!');
+            } catch (e) {
+                showToast('कॉपी करता आले नाही, कृपया डाऊनलोड वापरा.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.locations) && Array.isArray(data.rented) && Array.isArray(data.purchased) && Array.isArray(data.workers)) {
+                        state = {
+                            locations: data.locations,
+                            activeFilter: typeof data.activeFilter === 'string' ? data.activeFilter : 'ALL',
+                            rented: data.rented,
+                            purchased: data.purchased,
+                            workers: data.workers
+                        };
+                        if (!state.locations.includes(STORE_ROOM)) state.locations.unshift(STORE_ROOM);
+                        saveState();
+                        renderAll();
+                        closeModal('dataModal');
+                        showToast('डेटा यशस्वीरित्या रिस्टोअर झाला!');
+                    } else {
+                        showToast('चुकीची बॅकअप फाईल!');
+                    }
+                } catch (err) {
+                    showToast('फाईल वाचताना त्रुटी आली!');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        /* ==================== Google Sheets सिंक (Apps Script) ==================== */
+        function loadSheetsConfig() {
+            try {
+                const raw = localStorage.getItem(SHEETS_CONFIG_KEY);
+                const cfg = raw ? JSON.parse(raw) : {};
+                document.getElementById('gsUrlInput').value = cfg.url || DEFAULT_SHEETS_URL;
+                document.getElementById('gsTokenInput').value = cfg.token || DEFAULT_SHEETS_TOKEN;
+            } catch (e) {
+                document.getElementById('gsUrlInput').value = DEFAULT_SHEETS_URL;
+                document.getElementById('gsTokenInput').value = DEFAULT_SHEETS_TOKEN;
+            }
+        }
+
+        async function loadFromGoogleSheets() {
+            const url = document.getElementById('gsUrlInput').value.trim();
+            const token = document.getElementById('gsTokenInput').value.trim();
+            if (!url || !token) {
+                showToast('कृपया Web App URL आणि Secret Token दोन्ही भरा!');
+                return;
+            }
+            saveSheetsConfig();
+            showToast('Google Sheet वरून डेटा लोड होत आहे...');
+            try {
+                const fullUrl = `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`;
+                const res = await fetch(fullUrl);
+                const data = await res.json();
+                if (!data.ok || !data.state) throw new Error('no snapshot');
+                const s = data.state;
+                if (Array.isArray(s.locations) && Array.isArray(s.rented) && Array.isArray(s.purchased) && Array.isArray(s.workers)) {
+                    state = {
+                        locations: s.locations,
+                        activeFilter: typeof s.activeFilter === 'string' ? s.activeFilter : 'ALL',
+                        rented: s.rented,
+                        purchased: s.purchased,
+                        workers: s.workers
+                    };
+                    if (!state.locations.includes(STORE_ROOM)) state.locations.unshift(STORE_ROOM);
+                    saveState();
+                    renderAll();
+                    closeModal('dataModal');
+                    showToast('Google Sheet वरून डेटा यशस्वीरित्या लोड झाला!');
+                } else {
+                    showToast('Google Sheet मध्ये चुकीचा डेटा आढळला.');
+                }
+            } catch (err) {
+                showToast('Google Sheet वरून डेटा वाचता आला नाही.');
+            }
+        }
+
+        function renderAll() {
+            renderLocationControls();
+            renderRented();
+            renderPurchased();
+            renderSiteTab();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('rStart').value = today;
+            document.getElementById('rEnd').value = today;
+            document.getElementById('pDate').value = today;
+            loadState();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
